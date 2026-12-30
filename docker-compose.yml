@@ -1,0 +1,39 @@
+# Local:    build the jars, then: docker compose up --build --wait
+# Deployed: IMAGE_TAG=test (or production, or a commit SHA) docker compose up -d --pull always --no-build --wait
+x-eureka: &eureka
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
+  EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+services:
+  discovery-server:
+    image: ghcr.io/kristinacer/discovery-server:${IMAGE_TAG:-local}
+    build: ./discovery-server
+    ports: ["8761:8761"]
+
+  pricing-service:
+    image: ghcr.io/kristinacer/pricing-service:${IMAGE_TAG:-local}
+    build: ./pricing-service
+    environment: *eureka
+    ports: ["8082:8082"]
+    depends_on:
+      discovery-server: { condition: service_healthy }
+
+  boogle-maps:
+    image: ghcr.io/kristinacer/boogle-maps:${IMAGE_TAG:-local}
+    build: ./boogle-maps
+    environment: *eureka
+    ports: ["8762:8762"]
+    depends_on:
+      discovery-server: { condition: service_healthy }
+
+  vehicles-api:
+    image: ghcr.io/kristinacer/vehicles-api:${IMAGE_TAG:-local}
+    build: ./vehicles-api
+    environment:
+      <<: *eureka
+      PRICING_ENDPOINT: http://pricing-service:8082
+      MAPS_ENDPOINT: http://boogle-maps:8762
+    ports: ["8080:8080"]
+    depends_on:
+      pricing-service: { condition: service_healthy }
+      boogle-maps: { condition: service_healthy }
