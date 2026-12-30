@@ -8,11 +8,13 @@ import com.kristina.vehicles.domain.car.Car;
 import com.kristina.vehicles.domain.car.CarRepository;
 import com.kristina.vehicles.domain.car.Details;
 import com.kristina.vehicles.domain.manufacturer.Manufacturer;
+import com.kristina.vehicles.domain.manufacturer.ManufacturerRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
@@ -27,17 +29,33 @@ import static org.mockito.Mockito.*;
 @ContextConfiguration(classes = {CarService.class})
 @ExtendWith(SpringExtension.class)
 class CarServiceTest {
-    @MockBean
+    @MockitoBean
     private CarRepository carRepository;
+
+    @MockitoBean
+    private ManufacturerRepository manufacturerRepository;
 
     @Autowired
     private CarService carService;
 
-    @MockBean
+    @MockitoBean
     private MapsClient mapsClient;
 
-    @MockBean
+    @MockitoBean
     private PriceClient priceClient;
+
+    @BeforeEach
+    void setUp() {
+        given(manufacturerRepository.findById(101)).willReturn(Optional.of(new Manufacturer(101, "Chevrolet")));
+    }
+
+    @Test
+    void saveCar_whenManufacturerIsUnknown_throwsUnknownManufacturerException() {
+        Car car = getCar();
+        car.getDetails().setManufacturer(new Manufacturer(999, "Unknown"));
+        assertThrows(UnknownManufacturerException.class, () -> carService.save(car));
+        verify(carRepository, never()).save(any());
+    }
 
     @Test
     void listAllCars_success() {

@@ -9,19 +9,20 @@ import static org.mockito.Mockito.verify;
 import com.kristina.pricing.domain.price.Price;
 import com.kristina.pricing.domain.price.PriceRepository;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = {PricingService.class})
 @ExtendWith(SpringExtension.class)
 class PricingServiceTest {
-    @MockBean
+    @MockitoBean
     private PriceRepository priceRepository;
 
     @Autowired
@@ -44,7 +45,7 @@ class PricingServiceTest {
     void getPrice_withValidVehicleId_success() throws PriceException {
         //given
         HashMap<Long, Price> resultLongPriceMap = new HashMap<>();
-        Price price = new Price();
+        Price price = new Price("USD", new BigDecimal("10000"), 1L);
         resultLongPriceMap.put(1L, price);
         given(this.priceRepository.findAllPrices()).willReturn(resultLongPriceMap);
         //when

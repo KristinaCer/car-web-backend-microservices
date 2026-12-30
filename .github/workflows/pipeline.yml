@@ -19,7 +19,7 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io/kristinacer
-  SERVICES: discovery-server pricing-service boogle-maps vehicles-api
+  SERVICES: pricing-service boogle-maps vehicles-api
 
 jobs:
   test:
@@ -28,13 +28,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [discovery-server, pricing-service, boogle-maps, vehicles-api]
+        service: [pricing-service, boogle-maps, vehicles-api]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 11
+          java-version: 25
           cache: maven
           cache-dependency-path: ${{ matrix.service }}/pom.xml
       - run: mvn -B -ntp verify
@@ -57,6 +57,7 @@ jobs:
       packages: write
     env:
       IMAGE_TAG: ${{ github.sha }}
+      VEHICLES_API_PASSWORD: smoke-test-${{ github.run_id }}   # only used during this job
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8

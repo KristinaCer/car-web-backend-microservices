@@ -6,29 +6,32 @@ Back-end system for a car website is a project, based on microservices architect
 
 ## Architecture
 
-Vehicles API was implemented using Java and Spring Boot, and it communicates with separate location and pricing microservices, registered to Eureka discovery server.
+Vehicles API was implemented using Java 25 and Spring Boot 4, and it communicates with separate location and pricing microservices over HTTP.
 
 ## Features
 
 - REST API exploring the main HTTP verbs and features
 - Hateoas
 - Custom API Error handling using ControllerAdvice
+- Login (HTTP Basic) for creating, changing and deleting cars
 - Swagger API docs
-- HTTP WebClient
-- Automatic model mapping
-- H2 in-memory datbase
+- H2 in-memory database: cars are lost when Vehicles API restarts
 
 ## Running with Docker
 
-Requires JDK 11, Maven and Docker.
+Requires JDK 25, Maven and Docker.
 
 ```
-for s in discovery-server pricing-service boogle-maps vehicles-api; do mvn -f $s/pom.xml package; done
+export VEHICLES_API_PASSWORD=choose-a-password
+for s in pricing-service boogle-maps vehicles-api; do mvn -f $s/pom.xml package; done
 docker compose up --build --wait
 scripts/smoke-test.sh
 ```
 
-Vehicles API: http://localhost:8080/swagger-ui.html, Eureka: http://localhost:8761
+Vehicles API: http://localhost:8080/swagger-ui.html
+
+Anyone can read cars. To change them, log in as `admin` with the password you chose. Only Vehicles API is reachable
+from other machines. Put it behind HTTPS before using it on the internet, because the login is sent with each request.
 
 ## Pipeline
 

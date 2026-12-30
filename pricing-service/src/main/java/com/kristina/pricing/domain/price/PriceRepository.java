@@ -15,7 +15,7 @@ public class PriceRepository {
   private static final Map<Long, Price> PRICES =
       LongStream.range(1, 20)
           .mapToObj(i -> new Price("USD", randomPrice(), i))
-          .collect(Collectors.toMap(Price::getVehicleId, p -> p));
+          .collect(Collectors.toMap(Price::vehicleId, p -> p));
 
   private static BigDecimal randomPrice() {
     return new BigDecimal(ThreadLocalRandom.current().nextDouble(1, 5))
