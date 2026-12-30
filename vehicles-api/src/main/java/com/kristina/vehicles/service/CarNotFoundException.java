@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 public class CarNotFoundException extends RuntimeException {
 
     public CarNotFoundException() {
+        super("Car not found");
     }
 
     public CarNotFoundException(String message) {
