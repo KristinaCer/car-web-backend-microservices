@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Checks that the running services work together. Creates one car and deletes it again.
-# Needs VEHICLES_API_PASSWORD. Usage: scripts/smoke-test.sh [vehicles-api URL] [Eureka URL]
+# Needs VEHICLES_API_PASSWORD. Usage: scripts/smoke-test.sh [vehicles-api URL]
 set -euo pipefail
 
 api="${1:-http://localhost:8080}"
-eureka="${2:-http://localhost:8761}"
 login="admin:${VEHICLES_API_PASSWORD:?Set VEHICLES_API_PASSWORD}"
 fail() { echo "FAILED: $*" >&2; exit 1; }
 
@@ -21,12 +20,3 @@ found=$(curl -fsS "$api/cars/$id")
 jq -e '.price | startswith("USD ")' <<<"$found" >/dev/null || fail "no price from pricing-service: $found"
 jq -e '.location.address != null' <<<"$found" >/dev/null || fail "no address from boogle-maps: $found"
 echo "OK: car has a price and an address"
-
-for app in PRICING-SERVICE BOOGLE-MAPS VEHICLES-API; do
-  for attempt in $(seq 30); do
-    curl -fsS "$eureka/eureka/apps/$app" >/dev/null 2>&1 && break
-    [ "$attempt" -lt 30 ] || fail "$app is not registered with Eureka"
-    sleep 1
-  done
-  echo "OK: $app is registered with Eureka"
-done

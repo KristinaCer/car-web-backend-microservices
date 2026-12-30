@@ -19,7 +19,7 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io/kristinacer
-  SERVICES: discovery-server pricing-service boogle-maps vehicles-api
+  SERVICES: pricing-service boogle-maps vehicles-api
 
 jobs:
   test:
@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [discovery-server, pricing-service, boogle-maps, vehicles-api]
+        service: [pricing-service, boogle-maps, vehicles-api]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6

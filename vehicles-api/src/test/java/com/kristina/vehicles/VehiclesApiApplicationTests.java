@@ -3,6 +3,7 @@ package com.kristina.vehicles;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
@@ -36,7 +37,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 /**
  * Tests the whole application with a real database. Only the other services are mocked.
  */
-@SpringBootTest(properties = {"eureka.client.enabled=false", "spring.security.user.password=test-password",
+@SpringBootTest(properties = {"spring.security.user.password=test-password",
         "spring.datasource.url=jdbc:h2:mem:application-tests"})
 @AutoConfigureMockMvc
 class VehiclesApiApplicationTests {
@@ -71,6 +72,8 @@ class VehiclesApiApplicationTests {
 
         mvc.perform(get(url)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.price", is("USD 100")))
+                .andExpect(jsonPath("$.createdAt", notNullValue()))
+                .andExpect(jsonPath("$.modifiedAt", notNullValue()))
                 .andExpect(jsonPath("$.details.manufacturer.name", is("Chevrolet")));
         mvc.perform(json(put(url), CAR.replace("sedan", "coupe")).with(login())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.details.body", is("coupe")))
