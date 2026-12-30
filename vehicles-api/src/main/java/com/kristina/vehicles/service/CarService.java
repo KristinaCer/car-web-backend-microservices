@@ -2,82 +2,67 @@ package com.kristina.vehicles.service;
 
 import com.kristina.vehicles.client.maps.MapsClient;
 import com.kristina.vehicles.client.prices.PriceClient;
-import com.kristina.vehicles.domain.Location;
 import com.kristina.vehicles.domain.car.Car;
 import com.kristina.vehicles.domain.car.CarRepository;
-import org.springframework.stereotype.Service;
-
+import com.kristina.vehicles.domain.car.Details;
+import com.kristina.vehicles.domain.manufacturer.Manufacturer;
+import com.kristina.vehicles.domain.manufacturer.ManufacturerRepository;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Implements the car service create, read, update or delete information about vehicles, as well as
- * gather related location and price data when desired.
+ * Stores cars, and adds the price and address from the other services when one is read.
  */
 @Service
 public class CarService {
 
-  private final CarRepository repository;
-  private final MapsClient mapsClient;
-  private final PriceClient priceClient;
+    private final CarRepository repository;
+    private final ManufacturerRepository manufacturers;
+    private final MapsClient mapsClient;
+    private final PriceClient priceClient;
 
-  public CarService(CarRepository repository, MapsClient mapsClient, PriceClient priceClient) {
-    this.repository = repository;
-    this.mapsClient = mapsClient;
-    this.priceClient = priceClient;
-  }
-
-  /**
-   * Gathers a list of all vehicles
-   *
-   * @return a list of all vehicles in the CarRepository
-   */
-  public List<Car> list() {
-    return repository.findAll();
-  }
-
-  /**
-   * Gets car information by ID (or throws exception if non-existent)
-   *
-   * @param id the ID number of the car to gather information on
-   * @return the requested car's information, including location and price
-   */
-  public Car findById(Long id) {
-    Car car = repository.findById(id).orElseThrow(CarNotFoundException::new);
-    /**
-     * Note: The car class file uses @transient, meaning you will need to call the pricing service
-     * each time to get the price.
-     */
-    String price = priceClient.getPrice(car.getId());
-    car.setPrice(price);
-    Location carLocation = mapsClient.getAddress(car.getLocation());
-    car.setLocation(carLocation);
-    return car;
-  }
-
-  /**
-   * Either creates or updates a vehicle, based on prior existence of car
-   *
-   * @param car A car object, which can be either new or existing
-   * @return the new/updated car is stored in the repository
-   */
-  public Car save(Car car) {
-    if (car.getId() != null) {
-      Car carToBeUpdated = repository.findById(car.getId()).orElseThrow(CarNotFoundException::new);
-      carToBeUpdated.setDetails(car.getDetails());
-      carToBeUpdated.setLocation(car.getLocation());
-      carToBeUpdated.setCondition(car.getCondition());
-      return repository.save(carToBeUpdated);
+    public CarService(CarRepository repository, ManufacturerRepository manufacturers,
+            MapsClient mapsClient, PriceClient priceClient) {
+        this.repository = repository;
+        this.manufacturers = manufacturers;
+        this.mapsClient = mapsClient;
+        this.priceClient = priceClient;
     }
-    return repository.save(car);
-  }
 
-  /**
-   * Deletes a given car by ID
-   *
-   * @param id the ID number of the car to delete
-   */
-  public void delete(Long id) {
-    Car car = repository.findById(id).orElseThrow(CarNotFoundException::new);
-    repository.delete(car);
-  }
+    public List<Car> list() {
+        return repository.findAll();
+    }
+
+    public Car findById(Long id) {
+        Car car = repository.findById(id).orElseThrow(CarNotFoundException::new);
+        car.setPrice(priceClient.getPrice(id));
+        car.setLocation(mapsClient.getAddress(car.getLocation()));
+        return car;
+    }
+
+    /**
+     * Creates a car, or updates the existing one if it has an id.
+     */
+    @Transactional
+    public Car save(Car car) {
+        Car stored = car;
+        if (car.getId() != null) {
+            stored = repository.findById(car.getId()).orElseThrow(CarNotFoundException::new);
+            stored.setLocation(car.getLocation());
+            stored.setCondition(car.getCondition());
+        }
+        // Use the stored manufacturer, so a request cannot make up its name.
+        Details details = car.getDetails();
+        Manufacturer manufacturer = manufacturers.findById(details.getManufacturer().getCode())
+                .orElseThrow(UnknownManufacturerException::new);
+        details.setManufacturer(manufacturer);
+        stored.setDetails(details);
+        return repository.save(stored);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        repository.delete(repository.findById(id).orElseThrow(CarNotFoundException::new));
+    }
 }

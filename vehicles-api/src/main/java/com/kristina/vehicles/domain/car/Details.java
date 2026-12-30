@@ -3,10 +3,15 @@ package com.kristina.vehicles.domain.car;
 
 import com.kristina.vehicles.domain.manufacturer.Manufacturer;
 
-import javax.persistence.Embeddable;
-import javax.persistence.ManyToOne;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.ManyToOne;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 
 /**
  * Declares the additional detail variables for each Car object,
@@ -16,27 +21,40 @@ import javax.validation.constraints.NotNull;
 public class Details {
 
     @NotBlank
+    @Size(max = 100)
     private String body;
 
     @NotBlank
+    @Size(max = 100)
     private String model;
 
     @NotNull
     @ManyToOne
+    @Valid
     private Manufacturer manufacturer;
 
+    @Min(0)
+    @Max(10)
     private Integer numberOfDoors;
 
+    @Size(max = 100)
     private String fuelType;
 
+    @Size(max = 100)
     private String engine;
 
+    @PositiveOrZero
     private Integer mileage;
 
+    @Min(1880)
+    @Max(2100)
     private Integer modelYear;
 
+    @Min(1880)
+    @Max(2100)
     private Integer productionYear;
 
+    @Size(max = 100)
     private String externalColor;
 
     public String getBody() {

@@ -8,14 +8,17 @@ view of vehicle details including price and address.
 - REST API exploring the main HTTP verbs and features
 - Hateoas
 - Custom API Error handling using `ControllerAdvice`
+- Login (HTTP Basic) for changes
 - Swagger API docs
-- HTTP WebClient
+- `RestClient` with timeouts
 - MVC Test
-- Automatic model mapping
 
 ## Operations
 
 Swagger UI: http://localhost:8080/swagger-ui.html
+
+Creating, updating and deleting need a login. The user is `admin`. Set the password with the environment variable
+`SPRING_SECURITY_USER_PASSWORD`; without it, a random one is written to the log at startup.
 
 ### Create a Vehicle
 

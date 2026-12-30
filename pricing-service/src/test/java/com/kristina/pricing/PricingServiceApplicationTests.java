@@ -1,16 +1,12 @@
 package com.kristina.pricing;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
-public class PricingServiceApplicationTests {
+@SpringBootTest(properties = "eureka.client.enabled=false")
+class PricingServiceApplicationTests {
 
-	@Test
-	public void contextLoads() {
-
-	}
+    @Test
+    void contextLoads() {
+    }
 }

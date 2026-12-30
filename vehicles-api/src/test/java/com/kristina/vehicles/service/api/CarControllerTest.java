@@ -10,15 +10,14 @@ import com.kristina.vehicles.domain.manufacturer.Manufacturer;
 import com.kristina.vehicles.service.CarNotFoundException;
 import com.kristina.vehicles.service.CarService;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.json.AutoConfigureJsonTesters;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.json.JacksonTester;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.net.URI;
@@ -32,20 +31,20 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
+@SpringBootTest(properties = "eureka.client.enabled=false")
 @AutoConfigureMockMvc
 @AutoConfigureJsonTesters
+@WithMockUser
 public class CarControllerTest {
   @Autowired private MockMvc mvc;
 
   @Autowired private JacksonTester<Car> json;
 
-  @MockBean private CarService carService;
+  @MockitoBean private CarService carService;
 
-  @MockBean private PriceClient priceClient;
+  @MockitoBean private PriceClient priceClient;
 
-  @MockBean private MapsClient mapsClient;
+  @MockitoBean private MapsClient mapsClient;
 
   @Test
   public void createCar_success() throws Exception {
@@ -55,8 +54,8 @@ public class CarControllerTest {
     mvc.perform(
             post(new URI("/cars"))
                 .content(json.write(car).getJson())
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .accept(MediaType.APPLICATION_JSON_UTF8))
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON))
         .andExpect(status().isCreated());
   }
 
@@ -69,8 +68,8 @@ public class CarControllerTest {
     mvc.perform(
                     put(new URI("/cars/"+ car.getId()))
                             .content(json.write(car).getJson())
-                            .contentType(MediaType.APPLICATION_JSON_UTF8)
-                            .accept(MediaType.APPLICATION_JSON_UTF8))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .accept(MediaType.APPLICATION_JSON))
             .andExpect(jsonPath("$.price", is(car.getPrice())))
             .andExpect(status().isOk());
   }

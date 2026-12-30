@@ -1,7 +1,8 @@
 package com.kristina.vehicles.domain.manufacturer;
 
-import javax.persistence.Entity;
-import javax.persistence.Id;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Declares class to hold car manufacturer information.
@@ -10,6 +11,7 @@ import javax.persistence.Id;
 public class Manufacturer {
 
     @Id
+    @NotNull
     private Integer code;
     private String name;
 

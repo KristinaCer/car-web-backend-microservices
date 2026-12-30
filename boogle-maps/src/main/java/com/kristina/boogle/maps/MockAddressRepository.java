@@ -2,7 +2,7 @@ package com.kristina.boogle.maps;
 
 import java.util.Arrays;
 import java.util.LinkedList;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 /**
@@ -16,8 +16,7 @@ class MockAddressRepository {
      */
     static Address getRandom() {
 
-        Random generator = new Random();
-        int randomIndex = generator.nextInt(ADDRESSES.length);
+        int randomIndex = ThreadLocalRandom.current().nextInt(ADDRESSES.length);
 
         String address = ADDRESSES[randomIndex];
 
@@ -250,7 +249,7 @@ class MockAddressRepository {
             "15445 Highway 24, Moulton AL 35650",
             "517 West Avalon Ave, Muscle Shoals AL 35661",
             "5710 Mcfarland Blvd, Northport AL 35476",
-            "2453 2Nd Avenue East, Oneonta AL 35121  205-625-647",
+            "2453 2Nd Avenue East, Oneonta AL 35121",
             "2900 Pepperrell Pkwy, Opelika AL 36801",
             "92 Plaza Lane, Oxford AL 36203",
             "1537 Hwy 231 South, Ozark AL 36360",

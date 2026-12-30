@@ -1,16 +1,17 @@
 package com.kristina.vehicles.domain.car;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
-import javax.persistence.Embedded;
-import javax.persistence.Entity;
-import javax.persistence.EntityListeners;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Transient;
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 import com.kristina.vehicles.domain.Condition;
 import com.kristina.vehicles.domain.Location;
@@ -27,27 +28,33 @@ public class Car {
 
     @Id
     @GeneratedValue
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
 
     @CreatedDate
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private LocalDateTime createdAt;
 
     @LastModifiedDate
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private LocalDateTime modifiedAt;
 
     @NotNull
     @Enumerated(EnumType.STRING)
     private Condition condition;
 
+    @NotNull
     @Valid
     @Embedded
     private Details details = new Details();
 
+    @NotNull
     @Valid
     @Embedded
     private Location location = new Location(0d, 0d);
 
     @Transient
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String price;
 
     public Long getId() {

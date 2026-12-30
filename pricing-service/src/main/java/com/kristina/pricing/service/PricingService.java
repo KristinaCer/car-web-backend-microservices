@@ -24,9 +24,6 @@ public class PricingService {
    * @throws PriceException vehicleID was not found
    */
   public Price getPrice(Long vehicleId) throws PriceException {
-    // ctrl+w - mark code
-    // ctrl+alt+v - refactor
-    // shift+f6 - rename
     Map<Long, Price> allPrices = repository.findAllPrices();
     if (!allPrices.containsKey(vehicleId)) {
       throw new PriceException("Cannot find price for Vehicle " + vehicleId);
