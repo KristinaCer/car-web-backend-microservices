@@ -7,9 +7,10 @@ import com.kristina.vehicles.domain.Location;
 import com.kristina.vehicles.domain.car.Car;
 import com.kristina.vehicles.domain.car.Details;
 import com.kristina.vehicles.domain.manufacturer.Manufacturer;
+import com.kristina.vehicles.service.CarNotFoundException;
 import com.kristina.vehicles.service.CarService;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.json.AutoConfigureJsonTesters;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -17,7 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.json.JacksonTester;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.net.URI;
@@ -31,7 +32,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest
 @AutoConfigureMockMvc
 @AutoConfigureJsonTesters
@@ -49,6 +50,7 @@ public class CarControllerTest {
   @Test
   public void createCar_success() throws Exception {
     Car car = getCar();
+    car.setId(1L);
     given(carService.save(any())).willReturn(car);
     mvc.perform(
             post(new URI("/cars"))
@@ -95,6 +97,15 @@ public class CarControllerTest {
     mvc.perform(get("/cars/" + car.getId()).contentType(MediaType.APPLICATION_JSON))
         .andExpect(jsonPath("$.details.model", is(car.getDetails().getModel())))
         .andExpect(status().isOk());
+  }
+
+  @Test
+  public void findCar_whenCarDoesNotExist_returnsNotFoundWithoutStackTrace() throws Exception {
+    given(carService.findById(any())).willThrow(new CarNotFoundException());
+    mvc.perform(get("/cars/1").contentType(MediaType.APPLICATION_JSON))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.message", is("Car not found")))
+        .andExpect(jsonPath("$.throwable").doesNotExist());
   }
 
 
