@@ -32,7 +32,8 @@ Vehicles API: http://localhost:8080/swagger-ui.html, Eureka: http://localhost:87
 
 ## Pipeline
 
-`.github/workflows/pipeline.yml` tests every pull request. When one is merged to `main`, it publishes the images to
+`.github/workflows/pipeline.yml` tests every branch and pull request, and fails if any test class
+did not run. When a pull request is merged to `main`, it publishes the images to
 GitHub Container Registry, tags them `test`, and tags the same images `production` once approved. The approval comes
 from the required reviewers on the `production` environment in the repository settings.
 
